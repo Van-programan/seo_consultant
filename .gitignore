@@ -1,0 +1,9 @@
+.env
+.htaccess
+
+/vendor/
+composer.lock
+composer.json
+
+/db_data/
+/.vscode/

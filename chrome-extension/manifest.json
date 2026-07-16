@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "SEO Consultant",
+  "version": "1.0.0",
+  "description": "SEO-анализ карточек товаров на Wildberries и Ozon",
+  
+  "permissions": [
+    "activeTab",
+    "storage",
+    "cookies",
+    "tabs",
+    "scripting"
+  ],
+  
+  "host_permissions": [
+    "http://localhost:8080/*",
+    "https://www.wildberries.ru/*",
+    "https://*.ozon.ru/*",
+    "https://ozon.ru/*"
+  ],
+  
+  "background": {
+    "service_worker": "background.js"
+  },
+  
+  "action": {
+    "default_popup": "popup.html"
+  }
+}

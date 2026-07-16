@@ -1,0 +1,73 @@
+services:
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: php_app
+    ports:
+      - "8080:80"
+    environment:
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_DATABASE: ${DB_NAME}
+      DB_USERNAME: ${DB_USER}
+      DB_PASSWORD: ${DB_PASS}
+      LOCAL_MODEL_URL: ${LOCAL_MODEL_URL}
+      LOCAL_MODEL: ${LOCAL_MODEL}
+    volumes:
+      - ./backend:/var/www/html
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker
+    user: root
+    command: sh -c "chmod 666 /var/run/docker.sock && cron -f & sleep 2 && apache2-foreground"
+    depends_on:
+      - db
+    networks:
+      - seo_network
+    restart: unless-stopped
+
+  curl-impersonate:
+    image: lwthiker/curl-impersonate:0.6-chrome
+    container_name: curl_impersonate
+    ports:
+      - "8083:8080"
+    restart: unless-stopped
+    command: ["/bin/sh", "-c", "while true; do sleep 3600; done"]
+    networks:
+      - seo_network
+
+  db:
+    image: mysql:8.0
+    container_name: db
+    restart: always
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASS}
+    volumes:
+      - ./db_data:/var/lib/mysql
+    command: --default-authentication-plugin=mysql_native_password
+    networks:
+      - seo_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: ${DB_HOST}
+      PMA_USER: ${PMA_USER}
+      PMA_PASSWORD: ${PMA_PASSWORD}
+    depends_on:
+      - db
+    networks:
+      - seo_network
+
+networks:
+  seo_network:
+    driver: bridge

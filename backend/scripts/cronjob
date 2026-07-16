@@ -1,0 +1,3 @@
+*/5 * * * * root php /var/www/html/scripts/refresh_monitoring.php >> /var/log/monitoring.log 2>&1
+
+
